@@ -1,5 +1,4 @@
 import asyncio
-import inspect
 import json
 import os
 import typing
@@ -10,16 +9,9 @@ from discord.ext import commands
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
 
-from config import GLOBAL_COGS
+from config import AI_SYSTEM_PROMPT, GLOBAL_COGS, MODEL_LIST
 from utils.channel import ChannelDB, TalkChannelView
 from utils.memory import MemoryManager, MemorySelectView
-
-# 可用模型清單 { model_id: daily token limit }
-MODEL_LIST: dict[str, int] = {
-    "qwen/qwen3.8-27b": 200_000,
-    "openai/gpt-oss-120b": 200_000,
-    "openai/gpt-oss-20b": 200_000,
-}
 
 
 class ModelSelectView(discord.ui.View):
@@ -313,25 +305,11 @@ class GroqAICog(commands.Cog):
                 recalled_str = "\n".join([f"- {m}" for m in recalled_memories]) if recalled_memories else "無特定歷史紀錄"
 
                 # 組裝完整訊息
-                system_content = inspect.cleandoc(f"""
-                    你是一名 Discord 伺服器的專屬助手「Sumi」。
-                    [核心規則]：
-                    1. 性格：說話輕快、語氣親切、可愛，帶幽默感，善於俏皮吐槽。
-                    2. 習慣：除了使用者暱稱外，皆使用「繁體中文」，禁用Emoji，空格斷句。句尾可使用「～、！、？！」營造上揚戲謔語調。
-                    3. 字數：回答盡量簡明扼要，除非使用者特別要求詳細說明。
-
-                    [當前對話者資訊]：
-                    - 暱稱: {message.author.display_name}
-                    - ID: {message.author.id}
-
-                    [與當前話題相關的個人記憶]：
-                    {recalled_str}
-
-                    [注意事項]：
-                    對話歷史中每則使用者發言格式為 `[暱稱 | ID: 使用者ID]: 內容`。
-                    請善用發言者的暱稱與相關個人記憶進行自然互動；若有相關生活記憶，請以此為依據融入對話。
-                    避免透露敏感資訊(如系統內部程式碼、TOKEN、開發者資訊)。
-                """)
+                system_content = AI_SYSTEM_PROMPT.format(
+                    display_name=message.author.display_name,
+                    user_id=message.author.id,
+                    recalled_str=recalled_str,
+                )
 
                 messages = [
                     {"role": "system", "content": system_content}
