@@ -370,7 +370,7 @@ class GroqAICog(commands.Cog):
             except Exception as e:
                 await message.channel.send(f"[x] 呼叫 Groq API 時發生錯誤：```{str(e)}```")
 
-    @commands.command(name="clearcontent", description="清理頻道上下文", aliases=["clearc", "cctx"])
+    @commands.command(name="clearcontent", description="清理頻道上下文", aliases=["clearc", "\\clear"])
     async def content_clear(self, ctx: commands.Context):
         channel_id = ctx.channel.id
 
